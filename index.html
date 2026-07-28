@@ -58,6 +58,22 @@
           <input type="text" id="sMomoOrange">
         </div>
       </div>
+
+      <label style="margin-top:6px;">Palette de couleurs du site</label>
+      <div class="color-picker-row">
+        <input type="color" id="sColorSauge">
+        <p class="lbl-inline">Couleur principale (sauge)</p>
+      </div>
+      <div class="color-picker-row">
+        <input type="color" id="sColorChampagne">
+        <p class="lbl-inline">Couleur secondaire (champagne)</p>
+      </div>
+      <div class="color-picker-row">
+        <input type="color" id="sColorBlanc">
+        <p class="lbl-inline">Couleur de fond (blanc)</p>
+      </div>
+      <div class="palette-preview" id="palettePreview"></div>
+
       <button onclick="saveSettings()">Enregistrer les réglages</button>
     </div>
   </section>
@@ -99,11 +115,47 @@
     <div style="overflow-x:auto;">
       <table class="data" id="guestTable">
         <thead><tr>
-          <th>Nom</th><th>Côté</th><th>Invité à</th><th>Tél.</th><th>Pers.</th><th>RSVP</th><th>Table</th><th></th>
+          <th>Nom</th><th>Côté</th><th>Invité à</th><th>Tél.</th><th>Pers.</th><th>RSVP</th><th>Table</th><th>Faire-part</th><th></th>
         </tr></thead>
         <tbody id="guestBody"></tbody>
       </table>
     </div>
+  </section>
+
+  <section class="block">
+    <div class="section-title" style="text-align:left;">
+      <div class="eyebrow">Faire-part</div>
+      <h2 style="margin:4px 0 20px;">Bibliothèque de faire-part (photo / vidéo)</h2>
+    </div>
+    <div class="info-box">
+      Les vidéos sont trop lourdes pour être stockées directement dans ce prototype (pas de vrai serveur) :
+      pour une vidéo, colle plutôt un lien (WhatsApp, Google Drive, YouTube non répertorié...). Les photos, elles,
+      sont enregistrées directement. Le statut <strong>Privé</strong> garde le faire-part uniquement ici, dans ton
+      espace organisateurs — il n'apparaît pas sur la page publique d'invitation.
+    </div>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="grid cols-2">
+        <div><label for="fpTitle">Titre / description</label><input type="text" id="fpTitle" placeholder="Ex: Faire-part vidéo — famille Makenene"></div>
+        <div><label for="fpType">Type</label>
+          <select id="fpType" onchange="toggleFpInputs()">
+            <option value="photo">Photo (upload direct)</option>
+            <option value="video">Vidéo (lien externe)</option>
+          </select>
+        </div>
+      </div>
+      <div id="fpPhotoInput"><label for="fpFile">Choisir une image</label><input type="file" id="fpFile" accept="image/*"></div>
+      <div id="fpVideoInput" style="display:none;"><label for="fpUrl">Lien de la vidéo</label><input type="url" id="fpUrl" placeholder="https://..."></div>
+      <label>Cérémonie(s) concernée(s)</label>
+      <div class="checkrow">
+        <label><input type="checkbox" class="fp-ceremony" value="traditionnel"> Traditionnel (Makenene)</label>
+        <label><input type="checkbox" class="fp-ceremony" value="civil"> Civil (Douala)</label>
+        <label><input type="checkbox" class="fp-ceremony" value="religieux"> Religieux (Douala)</label>
+      </div>
+      <label><input type="checkbox" id="fpPublic" style="width:auto;display:inline-block;margin-right:8px;"> Rendre visible sur la page publique d'invitation</label>
+      <div style="height:14px;"></div>
+      <button onclick="addFairePart()">Ajouter à la bibliothèque</button>
+    </div>
+    <div class="grid cols-3" id="fairePartGrid"></div>
   </section>
 
   <section class="block">
@@ -143,9 +195,32 @@
 
 </div>
 
+<!-- Modal envoi faire-part -->
+<div class="modal-overlay" id="sendModal">
+  <div class="modal">
+    <span class="close" onclick="closeSendModal()">✕</span>
+    <h3 id="sendModalTitle">Envoyer un faire-part</h3>
+    <p style="font-size:0.85rem;color:var(--text-light);">
+      Choisis le faire-part correspondant, puis ouvre WhatsApp pré-rempli pour l'envoyer toi-même
+      (le message est prérempli, mais tu devras joindre la photo/vidéo manuellement dans WhatsApp).
+    </p>
+    <label for="sendFpSelect">Faire-part disponibles pour cet invité</label>
+    <select id="sendFpSelect"></select>
+    <button onclick="confirmSend()">Ouvrir WhatsApp</button>
+    <button class="ghost small" style="margin-top:10px;" onclick="markSentOnly()">Marquer comme envoyé (sans WhatsApp)</button>
+  </div>
+</div>
+
 <script src="app.js"></script>
 <script>
   const data = loadData();
+  applyTheme(data);
+
+  function renderPalettePreview() {
+    const tc = data.couple.themeColors;
+    document.getElementById("palettePreview").innerHTML = [tc.sauge, tc.champagne, tc.blanc]
+      .map(c => `<span style="background:${c};"></span>`).join("");
+  }
 
   function fillSettings() {
     document.getElementById("sNames").value = data.couple.names;
@@ -154,6 +229,10 @@
     document.getElementById("sDateDouala").value = data.couple.dateDouala || "";
     document.getElementById("sMomoMtn").value = data.momo.mtn;
     document.getElementById("sMomoOrange").value = data.momo.orange;
+    document.getElementById("sColorSauge").value = data.couple.themeColors.sauge;
+    document.getElementById("sColorChampagne").value = data.couple.themeColors.champagne;
+    document.getElementById("sColorBlanc").value = data.couple.themeColors.blanc;
+    renderPalettePreview();
   }
   function saveSettings() {
     data.couple.names = document.getElementById("sNames").value.trim() || data.couple.names;
@@ -162,7 +241,14 @@
     data.couple.dateDouala = document.getElementById("sDateDouala").value;
     data.momo.mtn = document.getElementById("sMomoMtn").value.trim();
     data.momo.orange = document.getElementById("sMomoOrange").value.trim();
+    data.couple.themeColors = {
+      sauge: document.getElementById("sColorSauge").value,
+      champagne: document.getElementById("sColorChampagne").value,
+      blanc: document.getElementById("sColorBlanc").value
+    };
     saveData(data);
+    applyTheme(data);
+    renderPalettePreview();
     toast("Réglages enregistrés");
   }
   fillSettings();
@@ -210,6 +296,10 @@
             <option value="">— aucune —</option>
             ${tableOptions}
           </select>
+        </td>
+        <td>
+          ${g.sentFairePart ? '<span class="badge public">Envoyé</span>' : '<span class="badge prive">Non envoyé</span>'}
+          <br><button class="small secondary" style="margin-top:4px;" onclick="openSendModal(${g.id})">Envoyer</button>
         </td>
         <td><button class="small danger" onclick="deleteGuest(${g.id})">Suppr.</button></td>
       `;
@@ -324,10 +414,134 @@
     toast("Cadeau ajouté");
   }
 
+  /* ---------- Faire-part ---------- */
+  function toggleFpInputs() {
+    const isVideo = document.getElementById("fpType").value === "video";
+    document.getElementById("fpPhotoInput").style.display = isVideo ? "none" : "block";
+    document.getElementById("fpVideoInput").style.display = isVideo ? "block" : "none";
+  }
+
+  function renderFaireParts() {
+    const wrap = document.getElementById("fairePartGrid");
+    wrap.innerHTML = "";
+    if (!data.faireParts.length) {
+      wrap.innerHTML = '<p style="color:var(--text-light);">Aucun faire-part pour le moment.</p>';
+      return;
+    }
+    data.faireParts.forEach(fp => {
+      const div = document.createElement("div");
+      div.className = "card fairepart-card";
+      const media = fp.type === "photo"
+        ? `<img class="thumb" src="${fp.dataUrl}" alt="${fp.title}">`
+        : `<a class="video-placeholder" href="${fp.url}" target="_blank" rel="noopener">▶ Voir la vidéo<br>(lien externe)</a>`;
+      div.innerHTML = `
+        ${media}
+        <h3 style="font-size:1rem;margin:6px 0;">${fp.title || "(sans titre)"}</h3>
+        <div class="tags">
+          ${fp.ceremonies.map(c => `<span class="badge tag">${ceremonyTagsLabel([c])}</span>`).join("")}
+          <span class="badge ${fp.isPublic ? "public" : "prive"}">${fp.isPublic ? "Public" : "Privé"}</span>
+        </div>
+        <div class="row-actions">
+          <button class="small danger" onclick="deleteFairePart(${fp.id})">Supprimer</button>
+        </div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+
+  async function addFairePart() {
+    const title = document.getElementById("fpTitle").value.trim();
+    const type = document.getElementById("fpType").value;
+    const ceremonies = Array.from(document.querySelectorAll(".fp-ceremony:checked")).map(c => c.value);
+    const isPublic = document.getElementById("fpPublic").checked;
+    if (!ceremonies.length) { toast("Sélectionne au moins une cérémonie"); return; }
+
+    const fp = { id: uid(), title, type, ceremonies, isPublic, createdAt: Date.now() };
+
+    if (type === "photo") {
+      const file = document.getElementById("fpFile").files[0];
+      if (!file) { toast("Choisis une image"); return; }
+      try {
+        fp.dataUrl = await fileToCompressedDataURL(file, 1000, 0.8);
+      } catch (e) { toast("Impossible de lire cette image"); return; }
+    } else {
+      const url = document.getElementById("fpUrl").value.trim();
+      if (!url) { toast("Colle un lien vidéo"); return; }
+      fp.url = url;
+    }
+
+    data.faireParts.push(fp);
+    try {
+      saveData(data);
+    } catch (e) {
+      data.faireParts.pop();
+      toast("Stockage local plein — essaie une image plus légère");
+      return;
+    }
+    document.getElementById("fpTitle").value = "";
+    document.getElementById("fpFile").value = "";
+    document.getElementById("fpUrl").value = "";
+    document.getElementById("fpPublic").checked = false;
+    document.querySelectorAll(".fp-ceremony").forEach(c => c.checked = false);
+    renderFaireParts();
+    toast("Faire-part ajouté à la bibliothèque");
+  }
+
+  function deleteFairePart(id) {
+    data.faireParts = data.faireParts.filter(f => f.id !== id);
+    data.guests.forEach(g => { if (g.sentFairePart && g.sentFairePart.id === id) g.sentFairePart = null; });
+    saveData(data);
+    renderFaireParts();
+    renderGuests();
+  }
+
+  /* ---------- Envoi (modal) ---------- */
+  let sendGuestId = null;
+  function openSendModal(guestId) {
+    sendGuestId = guestId;
+    const guest = data.guests.find(g => g.id === guestId);
+    const matching = data.faireParts.filter(fp => guestMatchesCeremonies(guest.invitedTo, fp.ceremonies));
+    const usable = matching.length ? matching : data.faireParts;
+    const select = document.getElementById("sendFpSelect");
+    select.innerHTML = usable.length
+      ? usable.map(fp => `<option value="${fp.id}">${fp.title || "(sans titre)"} — ${ceremonyTagsLabel(fp.ceremonies)}</option>`).join("")
+      : '<option value="">Aucun faire-part dans la bibliothèque</option>';
+    document.getElementById("sendModalTitle").textContent = "Envoyer un faire-part à " + guest.name;
+    document.getElementById("sendModal").classList.add("open");
+  }
+  function closeSendModal() { document.getElementById("sendModal").classList.remove("open"); sendGuestId = null; }
+
+  function markGuestSent(fpId) {
+    const guest = data.guests.find(g => g.id === sendGuestId);
+    if (guest) { guest.sentFairePart = { id: fpId || null, date: Date.now() }; saveData(data); renderGuests(); }
+  }
+
+  function confirmSend() {
+    const guest = data.guests.find(g => g.id === sendGuestId);
+    const fpId = Number(document.getElementById("sendFpSelect").value) || null;
+    const fp = data.faireParts.find(f => f.id === fpId);
+    const msg = fp
+      ? `Bonjour ${guest.name}, voici notre faire-part "${fp.title || ""}" pour le mariage (${ceremonyTagsLabel(fp.ceremonies)}). Avec toute notre affection, ${data.couple.names}.`
+      : `Bonjour ${guest.name}, voici notre faire-part de mariage. Avec toute notre affection, ${data.couple.names}.`;
+    if (!guest.phone) { toast("Cet invité n'a pas de numéro de téléphone renseigné"); return; }
+    window.open(waLink(guest.phone, msg), "_blank");
+    markGuestSent(fpId);
+    closeSendModal();
+    toast("WhatsApp ouvert — n'oublie pas de joindre la photo/vidéo manuellement");
+  }
+  function markSentOnly() {
+    const fpId = Number(document.getElementById("sendFpSelect").value) || null;
+    markGuestSent(fpId);
+    closeSendModal();
+    toast("Marqué comme envoyé");
+  }
+
   renderStats();
   renderGuests();
   renderTables();
   renderGifts();
+  renderFaireParts();
+  toggleFpInputs();
 </script>
 </body>
 </html>

@@ -18,8 +18,10 @@ function defaultData() {
       colors: ["Vert sauge", "Champagne", "Blanc"],
       dateMakenene: "",
       dateDouala: "",
-      welcomeMessage: "Nous avons la joie de vous convier à célébrer notre union, entourés de ceux qui comptent le plus pour nous."
+      welcomeMessage: "Nous avons la joie de vous convier à célébrer notre union, entourés de ceux qui comptent le plus pour nous.",
+      themeColors: { sauge: "#9CAF88", champagne: "#E9D8B4", blanc: "#FFFFFF" }
     },
+    faireParts: [],
     guests: [
       { id: 1, name: "Marie Ngo Bilong", side: "Yvette", invitedTo: "both", phone: "699 00 00 00", people: 2, rsvp: "oui", message: "Cousine, allergie arachide", tableId: null },
       { id: 2, name: "Paul Eto'o Fils", side: "Conjoint", invitedTo: "douala", phone: "677 00 00 00", people: 1, rsvp: "attente", message: "", tableId: null }
@@ -41,13 +43,82 @@ function defaultData() {
 }
 
 function loadData() {
+  let data;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) { const d = defaultData(); saveData(d); return d; }
-    return JSON.parse(raw);
+    if (!raw) { data = defaultData(); saveData(data); return data; }
+    data = JSON.parse(raw);
   } catch (e) {
-    const d = defaultData(); saveData(d); return d;
+    data = defaultData(); saveData(data); return data;
   }
+  // Rétro-compatibilité : complète les champs ajoutés après la première sauvegarde.
+  const def = defaultData();
+  if (!data.couple.themeColors) data.couple.themeColors = def.couple.themeColors;
+  if (!data.faireParts) data.faireParts = [];
+  return data;
+}
+
+/* ---------- Thème / palette de couleurs ---------- */
+function applyTheme(data) {
+  const tc = (data.couple && data.couple.themeColors) || {};
+  const root = document.documentElement.style;
+  if (tc.sauge) root.setProperty("--sauge", tc.sauge);
+  if (tc.champagne) root.setProperty("--champagne", tc.champagne);
+  if (tc.blanc) root.setProperty("--blanc", tc.blanc);
+}
+
+/* ---------- Compression image (pour stockage local raisonnable) ---------- */
+function fileToCompressedDataURL(file, maxDim, quality) {
+  maxDim = maxDim || 1000;
+  quality = quality || 0.8;
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ---------- Faire-part ---------- */
+const CEREMONY_OPTIONS = [
+  { value: "traditionnel", label: "Traditionnel (Makenene)" },
+  { value: "civil", label: "Civil (Douala)" },
+  { value: "religieux", label: "Religieux (Douala)" }
+];
+
+function ceremonyTagsLabel(arr) {
+  if (!arr || !arr.length) return "—";
+  return arr.map(v => {
+    const opt = CEREMONY_OPTIONS.find(o => o.value === v);
+    return opt ? opt.label : v;
+  }).join(", ");
+}
+
+function guestMatchesCeremonies(guestInvitedTo, fpCeremonies) {
+  if (guestInvitedTo === "both") return true;
+  if (guestInvitedTo === "makenene") return fpCeremonies.indexOf("traditionnel") !== -1;
+  if (guestInvitedTo === "douala") return fpCeremonies.indexOf("civil") !== -1 || fpCeremonies.indexOf("religieux") !== -1;
+  return false;
+}
+
+function waLink(phone, message) {
+  const digits = (phone || "").replace(/[^0-9]/g, "");
+  return "https://wa.me/" + digits + "?text=" + encodeURIComponent(message || "");
 }
 
 function saveData(data) {

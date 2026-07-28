@@ -1,11 +1,11 @@
 /* ===== Mariage Yvette & Conjoint — Style partagé ===== */
 :root {
   --sauge: #9CAF88;
-  --sauge-dark: #74886A;
-  --sauge-light: #E4EADD;
+  --sauge-dark: color-mix(in srgb, var(--sauge) 68%, black);
+  --sauge-light: color-mix(in srgb, var(--sauge) 26%, white);
   --champagne: #E9D8B4;
-  --champagne-dark: #C9A96E;
-  --champagne-light: #F8F1E2;
+  --champagne-dark: color-mix(in srgb, var(--champagne) 62%, black);
+  --champagne-light: color-mix(in srgb, var(--champagne) 32%, white);
   --blanc: #FFFFFF;
   --text: #3E3A34;
   --text-light: #85806F;
@@ -160,6 +160,30 @@ table.data tr:last-child td { border-bottom: none; }
 .badge.oui { background: #E3EFE1; color: var(--success); }
 .badge.attente { background: #FBF1DC; color: var(--warning); }
 .badge.non { background: #F7E4E1; color: var(--danger); }
+.badge.public { background: #E3EFE1; color: var(--success); }
+.badge.prive { background: #F0EDE4; color: var(--text-light); }
+.badge.tag { background: var(--champagne-light); color: var(--champagne-dark); margin-right: 4px; }
+
+/* ---- Faire-part / galerie ---- */
+.fairepart-card { padding: 16px; }
+.fairepart-card .thumb {
+  width: 100%; height: 140px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: var(--sauge-light);
+}
+.fairepart-card .video-placeholder {
+  width: 100%; height: 140px; border-radius: 10px; margin-bottom: 10px; background: var(--champagne-light);
+  display: flex; align-items: center; justify-content: center; color: var(--champagne-dark); font-size: 0.85rem; text-align: center; padding: 10px;
+}
+.fairepart-card .tags { margin: 8px 0; }
+.fairepart-card .row-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* ---- Color picker ---- */
+.color-picker-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.color-picker-row input[type="color"] {
+  width: 46px; height: 40px; padding: 2px; margin: 0; cursor: pointer; flex-shrink: 0;
+}
+.color-picker-row .lbl-inline { color: var(--text); font-size: 0.9rem; margin: 0; min-width: 150px; }
+.palette-preview { display: flex; gap: 8px; margin: 10px 0 20px; }
+.palette-preview span { width: 32px; height: 32px; border-radius: 50%; box-shadow: var(--shadow-soft); display: inline-block; }
 
 /* ---- Progress bar ---- */
 .progress-outer { background: #F0EDE4; border-radius: 20px; height: 10px; overflow: hidden; margin: 10px 0; }
