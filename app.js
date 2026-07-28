@@ -1,4 +1,4 @@
-/* ===== Mariage Yvette & Conjoint — Logique partagée =====
+/* ===== Mariage Yvette & Yvan — Logique partagée =====
    Stockage: localStorage (démo autonome, sans serveur).
    Toutes les pages du site (invitation.html, index.html) partagent
    la même clé, donc si elles sont ouvertes dans le MÊME navigateur,
@@ -13,7 +13,7 @@ function uid() { return Date.now() + Math.floor(Math.random() * 1000); }
 function defaultData() {
   return {
     couple: {
-      names: "Yvette & Conjoint",
+      names: "Yvette & Yvan",
       theme: "Élégant et soft",
       colors: ["Vert sauge", "Champagne", "Blanc"],
       dateMakenene: "",
@@ -38,7 +38,7 @@ function defaultData() {
       { id: 4, name: "Vaisselle & art de la table", target: 100000, collected: 0 },
       { id: 5, name: "Décoration maison", target: 120000, collected: 0 }
     ],
-    momo: { mtn: "6XX XXX XXX", orange: "6XX XXX XXX", holder: "Yvette M." }
+    momo: { mtn: "6XX XXX XXX", orange: "690 554 821", holder: "Yvette M." }
   };
 }
 
@@ -97,7 +97,6 @@ function fileToCompressedDataURL(file, maxDim, quality) {
 /* ---------- Faire-part ---------- */
 const CEREMONY_OPTIONS = [
   { value: "traditionnel", label: "Traditionnel (Makenene)" },
-  { value: "civil", label: "Civil (Douala)" },
   { value: "religieux", label: "Religieux (Douala)" }
 ];
 
@@ -112,7 +111,7 @@ function ceremonyTagsLabel(arr) {
 function guestMatchesCeremonies(guestInvitedTo, fpCeremonies) {
   if (guestInvitedTo === "both") return true;
   if (guestInvitedTo === "makenene") return fpCeremonies.indexOf("traditionnel") !== -1;
-  if (guestInvitedTo === "douala") return fpCeremonies.indexOf("civil") !== -1 || fpCeremonies.indexOf("religieux") !== -1;
+  if (guestInvitedTo === "douala") return fpCeremonies.indexOf("religieux") !== -1;
   return false;
 }
 
@@ -196,6 +195,6 @@ function rsvpLabel(v) {
 
 function invitedToLabel(v) {
   if (v === "makenene") return "Traditionnel (Makenene)";
-  if (v === "douala") return "Civil / Religieux (Douala)";
+  if (v === "douala") return "Religieux (Douala)";
   return "Les deux cérémonies";
 }
