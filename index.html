@@ -11,7 +11,7 @@
 <body>
 
 <div class="topbar">
-  <div class="brand">Y &amp; C 💍</div>
+  <div class="brand">Y &amp; Y 💍</div>
   <nav>
     <a href="invitation.html">Invitation</a>
     <a href="index.html" class="active">Espace organisateurs</a>
@@ -44,7 +44,7 @@
         <div>
           <label for="sDateMakenene">Date — Mariage traditionnel (Makenene)</label>
           <input type="date" id="sDateMakenene">
-          <label for="sDateDouala">Date — Mariage civil &amp; religieux (Douala)</label>
+          <label for="sDateDouala">Date — Mariage religieux (Douala)</label>
           <input type="date" id="sDateDouala">
         </div>
       </div>
@@ -94,12 +94,12 @@
     <div class="card" style="margin-bottom:20px;">
       <div class="grid cols-4">
         <div><label for="gName">Nom complet</label><input type="text" id="gName"></div>
-        <div><label for="gSide">Côté</label><select id="gSide"><option>Yvette</option><option>Conjoint</option></select></div>
+        <div><label for="gSide">Côté</label><select id="gSide"><option>Yvette</option><option>Yvan</option></select></div>
         <div><label for="gInvitedTo">Invité à</label>
           <select id="gInvitedTo">
-            <option value="both">Traditionnel + Civil/Religieux</option>
+            <option value="both">Traditionnel + Religieux</option>
             <option value="makenene">Traditionnel (Makenene)</option>
-            <option value="douala">Civil/Religieux (Douala)</option>
+            <option value="douala">Religieux (Douala)</option>
           </select>
         </div>
         <div><label for="gPeople">Nb personnes</label><input type="number" id="gPeople" min="1" value="1"></div>
@@ -218,7 +218,7 @@
 
   function renderPalettePreview() {
     const tc = data.couple.themeColors;
-    document.getElementById("palettePreview").innerHTML = [tc.sauge, tc.champagne, tc.blanc]
+    document.getElementById("palettePreview").innerHTML = [tc.sauge, tc.vert, tc.champagne, tc.blanc]
       .map(c => `<span style="background:${c};"></span>`).join("");
   }
 
