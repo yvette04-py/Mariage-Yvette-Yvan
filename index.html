@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace organisateurs — Y &amp; C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">Y &amp; C 💍</div>
+  <nav>
+    <a href="invitation.html">Invitation</a>
+    <a href="index.html" class="active">Espace organisateurs</a>
+  </nav>
+</div>
+
+<div class="container" style="padding-top:30px;">
+
+  <div class="info-box">
+    <strong>Prototype autonome :</strong> ce tableau de bord et la page d'invitation partagent leurs données
+    seulement sur <em>ce navigateur</em>. Pour que les réponses des invités arrivent automatiquement
+    ici depuis leurs propres téléphones, ces fichiers doivent être déployés en ligne avec un vrai
+    stockage partagé (prochaine étape possible). Ouvre
+    <a href="invitation.html" target="_blank">la page d'invitation</a> pour tester le formulaire RSVP.
+  </div>
+
+  <section class="block" style="margin-top:0;">
+    <div class="section-title" style="text-align:left;">
+      <div class="eyebrow">Réglages</div>
+      <h2 style="margin:4px 0 20px;">Informations du mariage</h2>
+    </div>
+    <div class="card">
+      <div class="grid cols-2">
+        <div>
+          <label for="sNames">Noms du couple</label>
+          <input type="text" id="sNames">
+          <label for="sMsg">Message d'accueil (invitation)</label>
+          <textarea id="sMsg" rows="2"></textarea>
+        </div>
+        <div>
+          <label for="sDateMakenene">Date — Mariage traditionnel (Makenene)</label>
+          <input type="date" id="sDateMakenene">
+          <label for="sDateDouala">Date — Mariage civil &amp; religieux (Douala)</label>
+          <input type="date" id="sDateDouala">
+        </div>
+      </div>
+      <div class="grid cols-2">
+        <div>
+          <label for="sMomoMtn">Numéro MTN Mobile Money</label>
+          <input type="text" id="sMomoMtn">
+        </div>
+        <div>
+          <label for="sMomoOrange">Numéro Orange Money</label>
+          <input type="text" id="sMomoOrange">
+        </div>
+      </div>
+      <button onclick="saveSettings()">Enregistrer les réglages</button>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="section-title" style="text-align:left;">
+      <div class="eyebrow">Vue d'ensemble</div>
+      <h2 style="margin:4px 0 20px;">Tableau de bord</h2>
+    </div>
+    <div class="grid cols-4" id="statsGrid"></div>
+  </section>
+
+  <section class="block">
+    <div class="section-title" style="text-align:left;">
+      <div class="eyebrow">Invités</div>
+      <h2 style="margin:4px 0 20px;">Gestion des invités</h2>
+    </div>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="grid cols-4">
+        <div><label for="gName">Nom complet</label><input type="text" id="gName"></div>
+        <div><label for="gSide">Côté</label><select id="gSide"><option>Yvette</option><option>Conjoint</option></select></div>
+        <div><label for="gInvitedTo">Invité à</label>
+          <select id="gInvitedTo">
+            <option value="both">Traditionnel + Civil/Religieux</option>
+            <option value="makenene">Traditionnel (Makenene)</option>
+            <option value="douala">Civil/Religieux (Douala)</option>
+          </select>
+        </div>
+        <div><label for="gPeople">Nb personnes</label><input type="number" id="gPeople" min="1" value="1"></div>
+      </div>
+      <div class="grid cols-2">
+        <div><label for="gPhone">Téléphone</label><input type="text" id="gPhone"></div>
+        <div><label for="gRsvp">Statut</label>
+          <select id="gRsvp"><option value="attente">En attente</option><option value="oui">Confirmé</option><option value="non">Décliné</option></select>
+        </div>
+      </div>
+      <button onclick="addGuest()">Ajouter l'invité</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data" id="guestTable">
+        <thead><tr>
+          <th>Nom</th><th>Côté</th><th>Invité à</th><th>Tél.</th><th>Pers.</th><th>RSVP</th><th>Table</th><th></th>
+        </tr></thead>
+        <tbody id="guestBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="section-title" style="text-align:left;">
+      <div class="eyebrow">Réception</div>
+      <h2 style="margin:4px 0 20px;">Plan de table</h2>
+    </div>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="grid cols-3">
+        <div><label for="tName">Nom de la table</label><input type="text" id="tName" placeholder="Table 4"></div>
+        <div><label for="tSeats">Nombre de places</label><input type="number" id="tSeats" min="1" value="8"></div>
+        <div style="display:flex;align-items:flex-end;"><button onclick="addTable()" style="width:100%;">Ajouter une table</button></div>
+      </div>
+    </div>
+    <div class="grid cols-3" id="tablesGrid"></div>
+  </section>
+
+  <section class="block">
+    <div class="section-title" style="text-align:left;">
+      <div class="eyebrow">Cadeaux</div>
+      <h2 style="margin:4px 0 20px;">Liste de cadeaux participative</h2>
+    </div>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="grid cols-3">
+        <div><label for="giName">Nom du cadeau</label><input type="text" id="giName"></div>
+        <div><label for="giTarget">Objectif (FCFA)</label><input type="number" id="giTarget" min="0" step="1000"></div>
+        <div style="display:flex;align-items:flex-end;"><button onclick="addGift()" style="width:100%;">Ajouter</button></div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data" id="giftTable">
+        <thead><tr><th>Cadeau</th><th>Objectif</th><th>Collecté</th><th>Progression</th><th></th></tr></thead>
+        <tbody id="giftBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+  const data = loadData();
+
+  function fillSettings() {
+    document.getElementById("sNames").value = data.couple.names;
+    document.getElementById("sMsg").value = data.couple.welcomeMessage;
+    document.getElementById("sDateMakenene").value = data.couple.dateMakenene || "";
+    document.getElementById("sDateDouala").value = data.couple.dateDouala || "";
+    document.getElementById("sMomoMtn").value = data.momo.mtn;
+    document.getElementById("sMomoOrange").value = data.momo.orange;
+  }
+  function saveSettings() {
+    data.couple.names = document.getElementById("sNames").value.trim() || data.couple.names;
+    data.couple.welcomeMessage = document.getElementById("sMsg").value.trim();
+    data.couple.dateMakenene = document.getElementById("sDateMakenene").value;
+    data.couple.dateDouala = document.getElementById("sDateDouala").value;
+    data.momo.mtn = document.getElementById("sMomoMtn").value.trim();
+    data.momo.orange = document.getElementById("sMomoOrange").value.trim();
+    saveData(data);
+    toast("Réglages enregistrés");
+  }
+  fillSettings();
+
+  function renderStats() {
+    const gs = guestStats(data);
+    const gifts = giftStats(data);
+    const wrap = document.getElementById("statsGrid");
+    const items = [
+      ["Invités", gs.total],
+      ["Confirmés", gs.oui],
+      ["En attente", gs.attente],
+      ["Déclinés", gs.non],
+      ["Personnes attendues", gs.totalPeopleConfirmed],
+      ["Cagnotte collectée", fmtFCFA(gifts.collected)],
+      ["Objectif cadeaux", fmtFCFA(gifts.target)],
+      ["Progression", gifts.pct + "%"],
+    ];
+    wrap.innerHTML = items.map(([lbl, num]) => `
+      <div class="card stat"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>
+    `).join("");
+  }
+
+  function renderGuests() {
+    const body = document.getElementById("guestBody");
+    body.innerHTML = "";
+    data.guests.forEach(g => {
+      const tr = document.createElement("tr");
+      const tableOptions = data.tables.map(t => `<option value="${t.id}" ${g.tableId === t.id ? "selected" : ""}>${t.name}</option>`).join("");
+      tr.innerHTML = `
+        <td>${g.name}</td>
+        <td>${g.side}</td>
+        <td>${invitedToLabel(g.invitedTo)}</td>
+        <td>${g.phone || "—"}</td>
+        <td>${g.people}</td>
+        <td>
+          <select onchange="updateGuestRsvp(${g.id}, this.value)">
+            <option value="attente" ${g.rsvp === "attente" ? "selected" : ""}>En attente</option>
+            <option value="oui" ${g.rsvp === "oui" ? "selected" : ""}>Confirmé</option>
+            <option value="non" ${g.rsvp === "non" ? "selected" : ""}>Décliné</option>
+          </select>
+        </td>
+        <td>
+          <select onchange="assignTable(${g.id}, this.value)">
+            <option value="">— aucune —</option>
+            ${tableOptions}
+          </select>
+        </td>
+        <td><button class="small danger" onclick="deleteGuest(${g.id})">Suppr.</button></td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+
+  function updateGuestRsvp(id, val) {
+    const g = data.guests.find(x => x.id === id);
+    if (g) { g.rsvp = val; saveData(data); renderStats(); renderGuests(); renderTables(); toast("Statut mis à jour"); }
+  }
+  function assignTable(id, tableId) {
+    const g = data.guests.find(x => x.id === id);
+    if (g) { g.tableId = tableId ? Number(tableId) : null; saveData(data); renderTables(); toast("Placement mis à jour"); }
+  }
+  function deleteGuest(id) {
+    data.guests = data.guests.filter(x => x.id !== id);
+    saveData(data);
+    renderStats(); renderGuests(); renderTables();
+  }
+  function addGuest() {
+    const name = document.getElementById("gName").value.trim();
+    if (!name) { toast("Le nom est obligatoire"); return; }
+    data.guests.push({
+      id: uid(),
+      name,
+      side: document.getElementById("gSide").value,
+      invitedTo: document.getElementById("gInvitedTo").value,
+      phone: document.getElementById("gPhone").value.trim(),
+      people: Number(document.getElementById("gPeople").value || 1),
+      rsvp: document.getElementById("gRsvp").value,
+      message: "",
+      tableId: null
+    });
+    saveData(data);
+    document.getElementById("gName").value = "";
+    document.getElementById("gPhone").value = "";
+    renderStats(); renderGuests(); renderTables();
+    toast("Invité ajouté");
+  }
+
+  function renderTables() {
+    const wrap = document.getElementById("tablesGrid");
+    wrap.innerHTML = "";
+    data.tables.forEach(t => {
+      const assigned = data.guests.filter(g => g.tableId === t.id);
+      const occupied = assigned.reduce((a, b) => a + Number(b.people || 1), 0);
+      const div = document.createElement("div");
+      div.className = "card table-card";
+      div.innerHTML = `
+        <h3 style="margin-top:0;">${t.name} <span style="font-size:0.75rem;color:var(--text-light);font-weight:400;">(${occupied}/${t.seats} places)</span></h3>
+        <ul class="seat-list">
+          ${assigned.length ? assigned.map(g => `<li>${g.name} <span style="color:var(--text-light);">${g.people} pers.</span></li>`).join("") : '<li style="background:none;color:var(--text-light);padding-left:0;">Aucun invité placé</li>'}
+        </ul>
+        <button class="small danger" onclick="deleteTable(${t.id})">Supprimer la table</button>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+  function addTable() {
+    const name = document.getElementById("tName").value.trim() || ("Table " + (data.tables.length + 1));
+    const seats = Number(document.getElementById("tSeats").value || 8);
+    data.tables.push({ id: uid(), name, seats });
+    saveData(data);
+    document.getElementById("tName").value = "";
+    renderTables(); renderGuests();
+    toast("Table ajoutée");
+  }
+  function deleteTable(id) {
+    data.tables = data.tables.filter(t => t.id !== id);
+    data.guests.forEach(g => { if (g.tableId === id) g.tableId = null; });
+    saveData(data);
+    renderTables(); renderGuests();
+  }
+
+  function renderGifts() {
+    const body = document.getElementById("giftBody");
+    body.innerHTML = "";
+    data.gifts.forEach(g => {
+      const pct = g.target ? Math.min(100, Math.round((g.collected / g.target) * 100)) : 0;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${g.name}</td>
+        <td><input type="number" value="${g.target}" style="margin:0;width:110px;" onchange="updateGiftTarget(${g.id}, this.value)"></td>
+        <td>${fmtFCFA(g.collected)}</td>
+        <td style="min-width:140px;">
+          <div class="progress-outer"><div class="progress-inner" style="width:${pct}%"></div></div>
+          <span style="font-size:0.75rem;color:var(--text-light);">${pct}%</span>
+        </td>
+        <td><button class="small danger" onclick="deleteGift(${g.id})">Suppr.</button></td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+  function updateGiftTarget(id, val) {
+    const g = data.gifts.find(x => x.id === id);
+    if (g) { g.target = Number(val || 0); saveData(data); renderGifts(); renderStats(); }
+  }
+  function deleteGift(id) {
+    data.gifts = data.gifts.filter(g => g.id !== id);
+    saveData(data);
+    renderGifts(); renderStats();
+  }
+  function addGift() {
+    const name = document.getElementById("giName").value.trim();
+    if (!name) { toast("Le nom du cadeau est obligatoire"); return; }
+    data.gifts.push({ id: uid(), name, target: Number(document.getElementById("giTarget").value || 0), collected: 0 });
+    saveData(data);
+    document.getElementById("giName").value = "";
+    document.getElementById("giTarget").value = "";
+    renderGifts(); renderStats();
+    toast("Cadeau ajouté");
+  }
+
+  renderStats();
+  renderGuests();
+  renderTables();
+  renderGifts();
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yvette & Conjoint — Notre Mariage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">Y &amp; C 💍</div>
+  <nav>
+    <a href="invitation.html" class="active">Invitation</a>
+    <a href="index.html">Espace organisateurs</a>
+  </nav>
+</div>
+
+<section class="hero">
+  <div class="eyebrow">Nous nous marions</div>
+  <h1 id="coupleNames">Yvette &amp; Conjoint</h1>
+  <p class="subtitle" id="welcomeMsg">Nous avons la joie de vous convier à célébrer notre union.</p>
+  <div class="divider"></div>
+  <div id="countdownBox"></div>
+</section>
+
+<div class="container">
+
+  <section class="block">
+    <div class="section-title">
+      <div class="eyebrow">Le programme</div>
+      <h2>Deux cérémonies, une même joie</h2>
+    </div>
+    <div class="grid cols-2">
+      <div class="card ceremony trad">
+        <span class="tag">Mariage traditionnel</span>
+        <h3>Makenene</h3>
+        <p id="dateMakenene" style="color:var(--text-light)">Date à venir</p>
+        <p style="font-size:0.9rem;">Cérémonie de présentation et remise de la dot, en famille.</p>
+      </div>
+      <div class="card ceremony rel">
+        <span class="tag">Mariage civil &amp; religieux</span>
+        <h3>Douala</h3>
+        <p id="dateDouala" style="color:var(--text-light)">Date à venir</p>
+        <p style="font-size:0.9rem;">Cérémonie civile à la mairie suivie de la bénédiction religieuse et de la réception.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="rsvp">
+    <div class="section-title">
+      <div class="eyebrow">Confirmation de présence</div>
+      <h2>RSVP</h2>
+    </div>
+    <div class="card form-card">
+      <form id="rsvpForm">
+        <label for="fName">Nom complet *</label>
+        <input type="text" id="fName" required placeholder="Votre nom et prénom">
+
+        <label for="fPhone">Téléphone</label>
+        <input type="tel" id="fPhone" placeholder="6XX XXX XXX">
+
+        <label>Vous serez présent(e) à :</label>
+        <div class="checkrow">
+          <label><input type="checkbox" id="fMakenene"> Makenene (traditionnel)</label>
+          <label><input type="checkbox" id="fDouala"> Douala (civil / religieux)</label>
+        </div>
+
+        <label for="fPeople">Nombre de personnes (vous inclus·e)</label>
+        <input type="number" id="fPeople" min="1" value="1">
+
+        <label for="fRsvp">Votre réponse</label>
+        <select id="fRsvp">
+          <option value="oui">Je serai présent(e) avec joie</option>
+          <option value="attente">Je ne sais pas encore</option>
+          <option value="non">Je ne pourrai malheureusement pas venir</option>
+        </select>
+
+        <label for="fMsg">Un petit mot pour les mariés (optionnel)</label>
+        <textarea id="fMsg" rows="3" placeholder="Votre message..."></textarea>
+
+        <button type="submit">Envoyer ma réponse</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="block" id="cadeaux">
+    <div class="section-title">
+      <div class="eyebrow">Avec amour</div>
+      <h2>Liste de cadeaux participative</h2>
+      <p style="text-align:center;color:var(--text-light);font-size:0.9rem;max-width:520px;margin:0 auto;">
+        Votre présence est le plus beau des cadeaux. Si vous souhaitez tout de même
+        nous aider à démarrer notre nouvelle vie, voici quelques idées.
+      </p>
+    </div>
+    <div class="grid cols-3" id="giftsList"></div>
+
+    <div class="info-box" style="margin-top:26px;max-width:560px;margin-left:auto;margin-right:auto;">
+      <strong>Pour contribuer par Mobile Money :</strong><br>
+      MTN MoMo : <span id="momoMtn"></span> — Orange Money : <span id="momoOrange"></span><br>
+      Au nom de <span id="momoHolder"></span>. Merci d'indiquer votre nom en référence du transfert.
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-note">Avec toute notre gratitude — Yvette &amp; Conjoint 🌿</div>
+
+<!-- Modal contribution -->
+<div class="modal-overlay" id="giftModal">
+  <div class="modal">
+    <span class="close" onclick="closeGiftModal()">✕</span>
+    <h3 id="giftModalTitle">Contribuer</h3>
+    <p style="font-size:0.85rem;color:var(--text-light);">
+      Indiquez le montant que vous comptez transférer via Mobile Money — cela nous aide à
+      suivre l'avancement (le vrai transfert se fait séparément via MTN MoMo / Orange Money).
+    </p>
+    <label for="giftAmount">Montant (FCFA)</label>
+    <input type="number" id="giftAmount" min="500" step="500">
+    <button onclick="submitGiftContribution()">Confirmer ma contribution</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  const data = loadData();
+
+  document.getElementById("coupleNames").textContent = data.couple.names;
+  document.getElementById("welcomeMsg").textContent = data.couple.welcomeMessage;
+  document.getElementById("dateMakenene").textContent = data.couple.dateMakenene
+    ? new Date(data.couple.dateMakenene).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+    : "Date à venir";
+  document.getElementById("dateDouala").textContent = data.couple.dateDouala
+    ? new Date(data.couple.dateDouala).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+    : "Date à venir";
+
+  // Countdown vers la prochaine date connue
+  const nextDate = [data.couple.dateMakenene, data.couple.dateDouala].filter(Boolean).sort()[0];
+  startCountdown("countdownBox", nextDate);
+
+  document.getElementById("momoMtn").textContent = data.momo.mtn;
+  document.getElementById("momoOrange").textContent = data.momo.orange;
+  document.getElementById("momoHolder").textContent = data.momo.holder;
+
+  function renderGifts() {
+    const wrap = document.getElementById("giftsList");
+    wrap.innerHTML = "";
+    data.gifts.forEach(g => {
+      const pct = g.target ? Math.min(100, Math.round((g.collected / g.target) * 100)) : 0;
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <h3 style="font-size:1.05rem;">${g.name}</h3>
+        <div class="progress-outer"><div class="progress-inner" style="width:${pct}%"></div></div>
+        <p style="font-size:0.8rem;color:var(--text-light);">${fmtFCFA(g.collected)} / ${fmtFCFA(g.target)} (${pct}%)</p>
+        <button class="small secondary" onclick="openGiftModal(${g.id}, '${g.name.replace(/'/g, "\\'")}')">Contribuer</button>
+      `;
+      wrap.appendChild(div);
+    });
+  }
+  renderGifts();
+
+  let currentGiftId = null;
+  function openGiftModal(id, name) {
+    currentGiftId = id;
+    document.getElementById("giftModalTitle").textContent = "Contribuer — " + name;
+    document.getElementById("giftAmount").value = "";
+    document.getElementById("giftModal").classList.add("open");
+  }
+  function closeGiftModal() { document.getElementById("giftModal").classList.remove("open"); }
+  function submitGiftContribution() {
+    const amount = Number(document.getElementById("giftAmount").value || 0);
+    if (!amount || amount <= 0) { toast("Merci d'indiquer un montant valide"); return; }
+    const gift = data.gifts.find(g => g.id === currentGiftId);
+    if (gift) { gift.collected += amount; saveData(data); renderGifts(); }
+    closeGiftModal();
+    toast("Merci infiniment pour votre générosité 🌿");
+  }
+
+  document.getElementById("rsvpForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const name = document.getElementById("fName").value.trim();
+    if (!name) return;
+    const makenene = document.getElementById("fMakenene").checked;
+    const douala = document.getElementById("fDouala").checked;
+    let invitedTo = "both";
+    if (makenene && !douala) invitedTo = "makenene";
+    else if (douala && !makenene) invitedTo = "douala";
+
+    const guest = {
+      id: uid(),
+      name: name,
+      side: "Invité",
+      invitedTo: invitedTo,
+      phone: document.getElementById("fPhone").value.trim(),
+      people: Number(document.getElementById("fPeople").value || 1),
+      rsvp: document.getElementById("fRsvp").value,
+      message: document.getElementById("fMsg").value.trim(),
+      tableId: null
+    };
+    data.guests.push(guest);
+    saveData(data);
+    this.reset();
+    toast("Merci " + name + " ! Votre réponse a bien été enregistrée. 🌿");
+  });
+</script>
+</body>
+</html>
